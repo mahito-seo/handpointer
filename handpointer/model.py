@@ -143,6 +143,8 @@ class Profile:
     # カーソルの基準の点から、手のいちばん下（たいてい手首）までの高さ（正規化カメラ座標）。
     # 基準の点がこれより映像の下端に近づくと、手首が見切れて手を見失う。
     hand_below: float | None = None
+    # 目線を学習したか。手で操作するときは目線を学習せず、ウィンクだけを学習する（gaze は既定のまま）。
+    gaze_ready: bool = True
     created: str = ""
     version: int = PROFILE_VERSION
 
@@ -193,6 +195,7 @@ class Profile:
             gaze_bias_px=data.get("gaze_bias_px", 60.0),
             hand_region=data.get("hand_region"),
             hand_below=data.get("hand_below"),
+            gaze_ready=data.get("gaze_ready", True),
             created=data.get("created", ""),
         )
 

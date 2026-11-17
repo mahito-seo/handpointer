@@ -276,7 +276,7 @@ class EyeAssist:
     # ---- 視線 ---------------------------------------------------------
 
     def _update_gaze(self, now: float, obs: FaceObservation, dt: float, frozen: bool) -> None:
-        if frozen:
+        if frozen or not self.profile.gaze_ready:
             return
         self._eyes.append(obs.eye.copy())
         eye = np.median(np.array(self._eyes), axis=0)

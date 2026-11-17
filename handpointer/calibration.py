@@ -10,6 +10,9 @@
             止めた位置から、カメラ映像のどの範囲を画面全体に対応させるかを決める。
             決めた範囲で手に付いてくる点を出し、端まで届くかを確かめてもらう
 
+手で操作するとき（gaze=False）は目線を使わないので、1・2・4 を飛ばす。3 の前に両目を開けて
+画面を見てもらい、開いているときの値を取る（目線の段階で取っていた値の代わり）。
+
 点が出た直後は視線が移動中なので、最初の APPEAR_SEC は記録しない。
 
 画面がいま利用者に何を求めているかを cue に入れておく。自動試験では、
@@ -80,9 +83,17 @@ class Restart(Exception):
 
 class Calibrator:
     def __init__(
-        self, source, tracker: FaceTracker, screen: tuple[int, int, int, int], clock=time.monotonic, hand_tracker=None
+        self,
+        source,
+        tracker: FaceTracker,
+        screen: tuple[int, int, int, int],
+        clock=time.monotonic,
+        hand_tracker=None,
+        gaze: bool = True,
     ) -> None:
         self.source = source
+        # 目線も学習するか。手で操作するときは要らない（目はウィンクにしか使わない）。
+        self.gaze = gaze
         self.hand_tracker = hand_tracker
         self._hands: list = []
         self.clock = clock
@@ -315,7 +326,7 @@ class Calibrator:
         try:
             while True:
                 try:
-                    profile = self._run_once()
+                    profile = self._run_once() if self.gaze else self._run_winks_once()
                     break
                 except Restart:
                     continue
@@ -492,6 +503,29 @@ class Calibrator:
         if key == ord("r"):
             raise Restart()
         return profile
+
+    def _run_winks_once(self) -> Profile:
+        """ウィンクだけを学習する（手で操作するとき）。目を開けている値と、片目ずつ閉じた値を取る。"""
+        self._wait([
+            "ウィンクを覚える（約 15 秒）",
+            "",
+            "右目だけ、左目だけを順に閉じる。どちらのウィンクでも拡大鏡が開け閉めできる",
+            "カメラに顔が正面から写る位置に座り、右下の表示で顔の検出を確かめる",
+        ])
+
+        def look(img, remaining):
+            put_text(img, "両目を普通に開けて画面を見る", (self.width / 2, self.height / 2), 34, FG)
+
+        opened = self._timed(3.0, look, collect_after=0.5, cue=("open",))
+        if len(opened) < 10:
+            raise RuntimeError("顔が写っていない。カメラに顔が写っているか確かめて、やり直す。")
+        scores = np.array([[o.blink[key] for key in BLINK_KEYS] for o in opened])
+        # 自然な瞬きの瞬間を除く（目線の段階の _clean_gaze と同じ決め方）。残すと閉じた値まで「開いている」になる。
+        keep = np.all(scores <= np.median(scores, axis=0) + 0.25, axis=1)
+        open_scores = {key: scores[keep, i] for i, key in enumerate(BLINK_KEYS)}
+        report = learn_winks(open_scores, self._collect_winks())
+        self._wink_report = report
+        return Profile(wink=report.thresholds, screen=[int(v) for v in self.screen], gaze_ready=False, created=now_text())
 
     def _fit(self, gaze_rows, neutral, moves, head_samples, winks) -> Profile:
         data = self._clean_gaze(gaze_rows)

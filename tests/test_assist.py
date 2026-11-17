@@ -528,5 +528,36 @@ class AssistTest(unittest.TestCase):
         self.assertFalse(s.assist.zoom.is_open)
 
 
+class WinkOnlyTest(unittest.TestCase):
+    """手で操作するときの学習は、ウィンクと手の範囲だけ（目線は学習しない）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.full, cls.full_cal = calibrate_virtual_user(VirtualUser(seed=11))
+        cls.profile, cls.cal = calibrate_virtual_user(VirtualUser(seed=11), gaze=False)
+
+    def test_learns_winks_without_gaze(self):
+        self.assertFalse(self.profile.gaze_ready)
+        self.assertEqual(self.profile.wink.key, self.full.wink.key)
+        for eye in ("right", "left"):
+            self.assertAlmostEqual(self.profile.wink.close[eye], self.full.wink.close[eye], delta=0.05)
+
+    def test_calibration_is_much_shorter(self):
+        """目線も学習すると約 1 分、ウィンクだけなら 15 秒ほど（仮想の時計は 1000 秒から進む）。"""
+        full, wink = self.full_cal.clock() - 1000.0, self.cal.clock() - 1000.0
+        self.assertLess(wink, 20.0)
+        self.assertLess(wink, full / 3)
+
+    def test_wink_toggles_zoom_without_gaze(self):
+        s = Scenario(self.profile, VirtualUser(seed=99))
+        s.look(s.cursor, 0.5)
+        self.assertIsNone(s.assist.gaze)  # 目線は推定しない
+        s.wink("right")
+        self.assertTrue(s.assist.zoom.is_open)
+        s.wink("left")
+        self.assertFalse(s.assist.zoom.is_open)
+        self.assertEqual(s.clicks(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

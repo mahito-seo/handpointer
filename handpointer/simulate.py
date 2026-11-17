@@ -226,17 +226,17 @@ class CuedHandTracker:
         pass
 
 
-def calibrate_virtual_user(user: VirtualUser, fps: float = 30.0, hand: VirtualHand | None = None, box=None):
+def calibrate_virtual_user(user: VirtualUser, fps: float = 30.0, hand: VirtualHand | None = None, box=None, gaze: bool = True):
     """仮想の利用者で、画面を出さずにキャリブレーションを最後まで通す。
 
-    hand を渡すと、手の範囲の学習も行う（box はその手が楽に動かせる範囲）。
+    hand を渡すと、手の範囲の学習も行う（box はその手が楽に動かせる範囲）。gaze を落とすと目線を学習しない。
     """
     clock = VirtualClock(fps)
     tracker = CuedTracker(user, clock)
     hand_tracker = None
     if hand is not None:
         hand_tracker = CuedHandTracker(hand, clock, box or ((0.35, 0.62), (0.68, 0.86)))
-    calibrator = HeadlessCalibrator(CuedSource(clock), tracker, user.screen, clock=clock, hand_tracker=hand_tracker)
+    calibrator = HeadlessCalibrator(CuedSource(clock), tracker, user.screen, clock=clock, hand_tracker=hand_tracker, gaze=gaze)
     tracker.calibrator = calibrator
     if hand_tracker is not None:
         hand_tracker.calibrator = calibrator

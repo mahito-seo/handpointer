@@ -205,6 +205,9 @@ class App:
             if self.profile is not None and list(self.profile.screen) != list(screen):
                 print("画面の大きさが学習時と違うため、学習をやり直す。")
                 self.profile = None
+            if self.profile is not None and self._needs_gaze() and not self.profile.gaze_ready:
+                print("目線を学習していないため、学習をやり直す（--mode gaze と --warp は目線を使う）。")
+                self.profile = None
             if args.hand:
                 from .hand_tracker import HandTracker, TrackerConfig
 
@@ -255,7 +258,12 @@ class App:
         from .calibration import Calibrator
 
         print("学習を始める。全画面の指示に従う（ESC で中断）。")
-        return Calibrator(self.source, self.tracker, screen, hand_tracker=self.hand_tracker).run()
+        gaze = self._needs_gaze()
+        return Calibrator(self.source, self.tracker, screen, hand_tracker=self.hand_tracker, gaze=gaze).run()
+
+    def _needs_gaze(self) -> bool:
+        """目線の学習が要るか。手で操作するときは、目はウィンクにしか使わない。"""
+        return self.mode == "gaze" or self.args.warp
 
     def _calibrate_hand(self, screen):
         from .calibration import Calibrator
