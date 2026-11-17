@@ -37,7 +37,7 @@ from .model import (
 )
 from .textdraw import put_lines, put_text, text_width
 
-WINDOW = "eyepointer calibration"
+WINDOW = "handpointer calibration"
 
 BG = (28, 26, 24)
 FG = (240, 240, 240)
@@ -64,7 +64,7 @@ HAND_STILL = 0.012  # 止めたとみなす揺れの大きさ（正規化カメ�
 HAND_TIMEOUT_SEC = 8.0
 # 手が写らないままこの時間たったら、その点は飛ばす。下の段の点で手首が見切れたときに長く待たせない。
 HAND_LOST_SEC = 2.5
-HAND_BIAS = 0.4  # handpointer がカーソルの基準にする、親指と人差し指の先を結ぶ線上の位置
+HAND_BIAS = 0.4  # 元の handpointer がカーソルの基準にする、親指と人差し指の先を結ぶ線上の位置
 
 APPEAR_SEC = 0.8
 COLLECT_SEC = 1.1
@@ -123,12 +123,12 @@ class Calibrator:
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         self._obs = self.tracker.detect(rgb, int(now * 1000))
         if self.hand_tracker is not None:
-            # 手は鏡像で検出する（handpointer と同じ）。
+            # 手は鏡像で検出する（元の handpointer と同じ）。
             self._hands = self.hand_tracker.detect(cv2.flip(rgb, 1), int(now * 1000))
         return now, self._obs
 
     def _pointer(self):
-        """いちばん大きく写っている手の、handpointer がカーソルの基準にする点。無ければ None。"""
+        """いちばん大きく写っている手の、元の handpointer がカーソルの基準にする点。無ければ None。"""
         if not self._hands:
             return None
         hand = max(self._hands, key=lambda h: h.palm_size)
@@ -370,7 +370,7 @@ class Calibrator:
                 "手の範囲を決められなかった",
                 "",
                 "手がカメラに写っているか、点ごとに手を動かして止めたかを確かめる",
-                "R でやり直す ／ スペースで handpointer の既定の範囲を使う",
+                "R でやり直す ／ スペースで元の handpointer の既定の範囲を使う",
             ])
             if key == ord("r"):
                 raise Restart()

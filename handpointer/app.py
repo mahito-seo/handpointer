@@ -3,11 +3,11 @@
 プロファイルが無ければ先にキャリブレーションを行い、その結果で視線を追う。
 操作の仕方は 2 通りある。
 
-  hand（既定）  手の操作は handpointer と同じ（session.py）。目線とウィンクは補助（assist.py）
+  hand（既定）  手の操作は元の handpointer と同じ（session.py）。目線とウィンクは補助（assist.py）
   gaze          カーソルが視線に付いていく（runtime.py）。手が使えないとき向け
 
 画面表示（HUD）を使うときは、Cocoa の決まりでメインスレッドが表示を持ち、
-撮影と検出は別スレッドで動かす（handpointer と同じ）。視線のまわりの押せる部品は
+撮影と検出は別スレッドで動かす（元の handpointer と同じ）。視線のまわりの押せる部品は
 さらに別のスレッドで集める（targets.py）。
 """
 
@@ -51,13 +51,13 @@ from .session_sync import SyncSession
 from .targets import TargetFinder
 from .winks import WinkConfig
 
-PREVIEW = "eyepointer"
-# handpointer の既定値（cli.py の --coverage と --cursor-size）。
+PREVIEW = "handpointer"
+# 元の handpointer の既定値（cli.py の --coverage と --cursor-size）。
 COVERAGE = 0.55
 CURSOR_SIZE = 54.0
 # 手が主の操作で、顔を何フレームに 1 回検出するか。
 FACE_EVERY = 2
-# 学習した手の範囲の高さの下限（正規化カメラ座標）。感度が handpointer の約 1.4 倍を超えないようにする。
+# 学習した手の範囲の高さの下限（正規化カメラ座標）。感度が元の handpointer の約 1.4 倍を超えないようにする。
 MIN_HAND_HEIGHT = 0.40
 # カーソルの基準の点から手のいちばん下までの高さ。学習で測っていないときに使う（合成の手での値）。
 HAND_BELOW = 0.23
@@ -94,7 +94,7 @@ def next_display(displays, current):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="eyepointer", description="手と目線でカーソルを動かす")
+    p = argparse.ArgumentParser(prog="handpointer", description="手と目線でカーソルを動かす")
     p.add_argument("--calibrate", action="store_true", help="学習をやり直す（目と手）")
     p.add_argument("--calibrate-hand", action="store_true", help="手の動かす範囲の学習だけをやり直す")
     p.add_argument("--profile", type=Path, default=DEFAULT_PROFILE_PATH, help="学習結果の保存先")
@@ -109,7 +109,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--mode",
         choices=("hand", "gaze"),
         default="hand",
-        help="hand: 手の操作は handpointer と同じで、目線は補助（既定） / gaze: カーソルが視線に付いていく",
+        help="hand: 手の操作は元の handpointer と同じで、目線は補助（既定） / gaze: カーソルが視線に付いていく",
     )
     p.add_argument("--no-hand", dest="hand", action="store_false", help="手を使わない（--mode gaze になり、ウィンクで押す）")
     p.add_argument("--no-sound", dest="sound", action="store_false", help="開始・終了の音を鳴らさない")
@@ -145,7 +145,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=0.0,
         help="手と画面の対応をさらに上へずらす量（カメラ映像の高さに対する割合）。画面の下に届きにくいときに増やす",
     )
-    hand.add_argument("--coverage", type=float, default=COVERAGE, help="手の範囲を学習していないときに使う、handpointer の有効領域の大きさ")
+    hand.add_argument("--coverage", type=float, default=COVERAGE, help="手の範囲を学習していないときに使う、元の handpointer の有効領域の大きさ")
     hand.add_argument("--warp", action="store_true", help="行き先を見て手をその方向へ動かし始めると、見ている場所へ飛ぶ")
     hand.add_argument("--no-assist", dest="assist", action="store_false", help="押せる部品へ寄せる補助を使わない（--mode gaze と --warp）")
     hand.add_argument("--precision", type=float, default=AssistConfig.precision, help="拡大鏡を開いている間の手の動きの倍率")
@@ -235,7 +235,7 @@ class App:
     def _keep_awake(self) -> None:
         """App Nap（macOS の省電力）で処理を間引かれないようにする。
 
-        eyepointer は透過のウィンドウしか持たず、ずっと裏で動くので、macOS に「使われていない
+        handpointer は透過のウィンドウしか持たず、ずっと裏で動くので、macOS に「使われていない
         アプリ」とみなされて、しばらくするとタイマーや処理が間引かれる。そうなると、使い始めは
         滑らかでも、だんだん手が遅れてついてくるようになる。画面のスリープは妨げない。
         """
@@ -260,7 +260,7 @@ class App:
     def _calibrate_hand(self, screen):
         from .calibration import Calibrator
 
-        print("手の動かす範囲を学習する。全画面の指示に従う（ESC で中断すると handpointer の既定の範囲を使う）。")
+        print("手の動かす範囲を学習する。全画面の指示に従う（ESC で中断すると元の handpointer の既定の範囲を使う）。")
         calibrator = Calibrator(self.source, self.tracker, screen, hand_tracker=self.hand_tracker)
         region = calibrator.run_hand()
         if region is not None:
@@ -280,7 +280,7 @@ class App:
         return f"マウス操作の権限が無い（アクセシビリティで{target}を許可）"
 
     def _detect(self, frame, now: float):
-        """顔は映像のまま、手は鏡像にして検出する（handpointer と同じ）。
+        """顔は映像のまま、手は鏡像にして検出する（元の handpointer と同じ）。
 
         顔と手の検出は同時に行う（MediaPipe は検出の間 Python を止めないので、別のスレッドで並べて
         動かせる）。順に行うと 1 フレームに約 27 ms かかり、そのぶん手の動きから遅れる。
@@ -290,7 +290,7 @@ class App:
         if self.hand_tracker is None:
             return self.tracker.detect(rgb, stamp), None
         if self._face_pool is None:
-            self._face_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="eyepointer-face")
+            self._face_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="handpointer-face")
         # 手が主の操作では、目は拡大鏡とウィンクにしか使わない。ウィンクは 0.15 秒以上続くので、
         # 顔は 1 フレームおき（15 回／秒）で足りる。手は毎フレーム見る。間の回は前の結果を使う。
         self._face_count += 1
@@ -310,20 +310,20 @@ class App:
         self.backend_name = backend.name
         display = self.display
         mapper = Mapper(region=self._hand_region(display), screen_w=display.width, screen_h=display.height, screen_x=display.x, screen_y=display.y)
-        self.mapper_note = "学習した手の範囲" if self.profile.hand_region is not None else "handpointer の既定の範囲"
-        # handpointer はカメラの周期でカーソルを置き直すので、動きが階段状になる。
+        self.mapper_note = "学習した手の範囲" if self.profile.hand_region is not None else "元の handpointer の既定の範囲"
+        # 元の handpointer はカメラの周期でカーソルを置き直すので、動きが階段状になる。
         # 置き直す代わりに目標として渡し、120 Hz で補間しながら送る（motion.py）。
-        # 見越し（predict）は使わない。handpointer の平滑化にも先読みがあり、重ねると手を止めたときに
+        # 見越し（predict）は使わない。元の handpointer の平滑化にも先読みがあり、重ねると手を止めたときに
         # 行き過ぎる（試験で 16px）。補間だけにすると 2px。寄る時間は、追従の遅れが目立たない短さにする。
         self.motion = CursorMotion(backend, display.rect, MotionConfig(smooth_time=0.025))
-        # スクロール量は画面上の手の移動量から決まる（handpointer）。範囲が狭いほど同じ手の動きで多く
-        # スクロールしてしまうので、handpointer の既定の範囲と同じ量になるよう補正する。
+        # スクロール量は画面上の手の移動量から決まる（元の handpointer）。範囲が狭いほど同じ手の動きで多く
+        # スクロールしてしまうので、元の handpointer の既定の範囲と同じ量になるよう補正する。
         scroll_gain = (mapper.region[3] - mapper.region[1]) / COVERAGE
         controller = PointerController(SmoothBackend(self.motion, time.monotonic), ControllerConfig(scroll_gain=scroll_gain))
         self.backend_name = controller.backend.name
         # 手の位置と画面の対応をずらさない（スクロールのあとも腕の位置にカーソルが戻る）。
-        # 開始のピースは 1 秒（handpointer は 3 秒）。手を見失っても 5 分は追跡を続ける
-        # （handpointer は 5 秒）。手を下ろして休めても、戻せばそのまま続けられる。
+        # 開始のピースは 1 秒（元の handpointer は 3 秒）。手を見失っても 5 分は追跡を続ける
+        # （元の handpointer は 5 秒）。手を下ろして休めても、戻せばそのまま続けられる。
         session_config = SessionConfig(activate_hold_sec=args.start_hold, lost_timeout_sec=args.lost_timeout)
         self.session = SyncSession(
             mapper,
@@ -355,7 +355,7 @@ class App:
             self.hud_state.screen_rect = display.rect
             self.hud = hand_hud.create(self.hud_state, display.rect)
         self._print_banner()
-        threading.Thread(target=self._output_loop, name="eyepointer-output", daemon=True).start()
+        threading.Thread(target=self._output_loop, name="handpointer-output", daemon=True).start()
         if self.hud is not None:
             return self.hud.run(self._hand_loop)
         return self._hand_loop()
@@ -483,7 +483,7 @@ class App:
         self._print_banner()
         if self.hud is not None:
             return self.hud.run(self._gaze_loop, self._output_tick, rate=args.rate)
-        threading.Thread(target=self._output_loop, name="eyepointer-output", daemon=True).start()
+        threading.Thread(target=self._output_loop, name="handpointer-output", daemon=True).start()
         return self._gaze_loop()
 
     def _output_tick(self):
@@ -575,7 +575,7 @@ class App:
         profile, args = self.profile, self.args
         mode = "確認のみ（マウスは動かさない）" if args.dry_run else "マウス操作あり"
         display = "画面表示あり" if self.hud is not None else ("カメラ映像のウィンドウ" if args.preview else "表示なし")
-        print(f"eyepointer  {mode}  {display}  出力 {self.backend_name}")
+        print(f"handpointer  {mode}  {display}  出力 {self.backend_name}")
         if profile.validation_error_px is not None:
             print(
                 f"  学習 {profile.created}  確認点での誤差 {profile.validation_error_px:.0f}px"
@@ -585,7 +585,7 @@ class App:
             print(f"  手の範囲: {self.mapper_note}（速さ {args.hand_speed:g} 倍。学習し直すなら --calibrate-hand）")
             if self.lift > 0:
                 print(f"    画面の下端で手首が見切れないよう、対応を映像の高さの {self.lift:.0%} 上へずらした（--hand-lift で調整）")
-            print("  手の操作は handpointer と同じ:")
+            print("  手の操作は元の handpointer と同じ:")
             print(f"    ピースを {args.start_hold:g} 秒で開始 / 手を下ろして休めても {args.lost_timeout / 60:g} 分は続く / ピースを止めて {args.stop_delay:g} 秒で終了の円が出て、{args.stop_hold:g} 秒で一周して終了")
             print("    親指+人差し指=左クリック・ドラッグ（素早く 2・3 回でダブル・トリプル） / 親指+中指=右クリック")
             print("    グーで動かす=スクロール / ピースで横に振る=デスクトップ切り替え / 電話の手つき=音声入力")
@@ -607,7 +607,7 @@ class App:
     def _shutdown(self) -> None:
         self.stopping = True
         if self.session is not None:
-            self.session.stop()  # 押しているボタンを必ず離す（handpointer と同じ）
+            self.session.stop()  # 押しているボタンを必ず離す（元の handpointer と同じ）
         if self.motion is not None:
             # 離す操作は出力の周期で送られる。出力のスレッドはもう止まっているので、ここで送り切る。
             self.motion.tick(time.monotonic())

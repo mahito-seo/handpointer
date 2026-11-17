@@ -1,6 +1,6 @@
 """手の操作のカーソルを 120 Hz で補間して出すこと（motion.py の SmoothBackend）を確かめる。
 
-handpointer はカメラの 1 フレームごとにカーソルを置き直す。同じ手の動きを、置き直す出し方と
+元の handpointer はカメラの 1 フレームごとにカーソルを置き直す。同じ手の動きを、置き直す出し方と
 補間する出し方で比べ、滑らかさ・遅れ・行き過ぎ・押す位置・ドラッグを見る。
 """
 
@@ -8,12 +8,12 @@ import unittest
 
 import numpy as np
 
-from eyepointer.controller import PointerController
-from eyepointer.mapping import Mapper
-from eyepointer.motion import CursorMotion, MotionConfig, SmoothBackend
-from eyepointer.mouse_backend import BUTTON_LEFT, RecordingBackend
-from eyepointer.session import Session, SessionConfig
-from eyepointer.simulate import VirtualClock, VirtualHand
+from handpointer.controller import PointerController
+from handpointer.mapping import Mapper
+from handpointer.motion import CursorMotion, MotionConfig, SmoothBackend
+from handpointer.mouse_backend import BUTTON_LEFT, RecordingBackend
+from handpointer.session import Session, SessionConfig
+from handpointer.simulate import VirtualClock, VirtualHand
 
 class OrderedBackend(RecordingBackend):
     """移動とボタンを、送った順に 1 本の列で記録する。"""
@@ -114,7 +114,7 @@ class SmoothTest(unittest.TestCase):
     def test_small_lag_and_no_overshoot(self):
         """補間による遅れは小さく、止めても行き過ぎない。
 
-        見越し（predict）を掛けると遅れは中央値 4.8px まで減るが、handpointer の先読みと重なって
+        見越し（predict）を掛けると遅れは中央値 4.8px まで減るが、元の handpointer の先読みと重なって
         止めたときに 16px 行き過ぎ、狙わない動きになった。見越しは使わず、遅れは 10px 前後に留まる。
         """
         r, _ = self.sweep(True)
@@ -131,7 +131,7 @@ class SmoothTest(unittest.TestCase):
         np.testing.assert_allclose(out[-1], final, atol=0.5)
 
     def test_press_lands_on_handpointer_position(self):
-        """押す・離すは、handpointer が決めた位置で送る（補間の途中の位置ではない）。"""
+        """押す・離すは、元の handpointer が決めた位置で送る（補間の途中の位置ではない）。"""
         r = HandRun(True)
         r.move_hand((0.05, 0.0), 0.3)  # 動かしながらつまむ（補間の途中で押す）
         goal_at_press = None

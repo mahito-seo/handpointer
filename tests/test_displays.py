@@ -5,14 +5,14 @@ import unittest
 
 import numpy as np
 
-from eyepointer import synth
-from eyepointer.app import COVERAGE, App, next_display
-from eyepointer.controller import PointerController
-from eyepointer.mapping import Mapper
-from eyepointer.mouse_backend import Display, RecordingBackend
-from eyepointer.session import SessionConfig, State
-from eyepointer.session_sync import SyncSession, is_thumbs_up
-from eyepointer.simulate import VirtualClock, VirtualHand, VirtualUser, calibrate_virtual_user
+from handpointer import synth
+from handpointer.app import COVERAGE, App, next_display
+from handpointer.controller import PointerController
+from handpointer.mapping import Mapper
+from handpointer.mouse_backend import Display, RecordingBackend
+from handpointer.session import SessionConfig, State
+from handpointer.session_sync import SyncSession, is_thumbs_up
+from handpointer.simulate import VirtualClock, VirtualHand, VirtualUser, calibrate_virtual_user
 
 FPS = 30
 MAC = Display(0, 0, 0, 1512, 982, is_main=True)

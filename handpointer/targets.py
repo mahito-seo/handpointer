@@ -88,7 +88,7 @@ class TargetFinder:
         self._thread: threading.Thread | None = None
 
     def start(self) -> "TargetFinder":
-        self._thread = threading.Thread(target=self._loop, name="eyepointer-targets", daemon=True)
+        self._thread = threading.Thread(target=self._loop, name="handpointer-targets", daemon=True)
         self._thread.start()
         return self
 

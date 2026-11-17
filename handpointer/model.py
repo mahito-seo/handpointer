@@ -8,7 +8,7 @@
   頭の微調整     「少し右へ」「少し上へ」向けたときの顔の回転量と向き
   ウィンクの閾値 目を開けているとき・片目を閉じたときの blendshape の分布
   手の範囲       画面の各所を指すつもりで手を止めた位置。カメラ映像のどの範囲を画面全体に
-                 対応させるか（handpointer の有効領域）をここから決める
+                 対応させるか（元の handpointer の有効領域）をここから決める
 
 どれもキャリブレーションで集めた標本から決める。標本も保存しておき、
 使用中に頭で位置を補ったクリックを標本に足して視線モデルを当て直す。
@@ -23,7 +23,7 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
-DEFAULT_PROFILE_PATH = pathlib.Path.home() / ".eyepointer" / "profile.json"
+DEFAULT_PROFILE_PATH = pathlib.Path.home() / ".handpointer" / "profile.json"
 PROFILE_VERSION = 1
 
 # 使用中に足す標本の上限。古いものから捨てる。
@@ -138,7 +138,7 @@ class Profile:
     gaze_noise: list[list[float]] = field(default_factory=lambda: [[400.0, 0.0], [0.0, 400.0]])
     # 見ている点と推定位置のずれの典型的な大きさ（px）。狙いの部品を探す範囲に使う。
     gaze_bias_px: float = 60.0
-    # 画面全体に対応させるカメラ映像の範囲 (x0, y0, x1, y1)。鏡像の正規化座標。無ければ handpointer の既定。
+    # 画面全体に対応させるカメラ映像の範囲 (x0, y0, x1, y1)。鏡像の正規化座標。無ければ元の handpointer の既定。
     hand_region: list[float] | None = None
     # カーソルの基準の点から、手のいちばん下（たいてい手首）までの高さ（正規化カメラ座標）。
     # 基準の点がこれより映像の下端に近づくと、手首が見切れて手を見失う。
@@ -262,7 +262,7 @@ def widen_region(region, min_height: float, cam_aspect: float, screen_aspect: fl
     """有効領域が狭すぎるときは、中心のまわりに広げる。広げた分だけ感度が下がる。
 
     学習した範囲が狭いと、同じ手の動きでカーソルが大きく動き、狙わない動きが増える
-    （試験で、高さ 0.24 の範囲は handpointer の既定 0.55 の約 1.9 倍の感度になった）。
+    （試験で、高さ 0.24 の範囲は元の handpointer の既定 0.55 の約 1.9 倍の感度になった）。
     幅の下限は、高さの下限と同じ感度になる値（画面とカメラの縦横比から決める）。
     """
     x0, y0, x1, y1 = region

@@ -4,13 +4,13 @@ import unittest
 
 import numpy as np
 
-from eyepointer.app import build_parser
-from eyepointer.controller import PointerController
-from eyepointer.mapping import Mapper
-from eyepointer.mouse_backend import RecordingBackend
-from eyepointer.session import SessionConfig, State
-from eyepointer.session_sync import SyncSession
-from eyepointer.simulate import VirtualClock, VirtualHand
+from handpointer.app import build_parser
+from handpointer.controller import PointerController
+from handpointer.mapping import Mapper
+from handpointer.mouse_backend import RecordingBackend
+from handpointer.session import SessionConfig, State
+from handpointer.session_sync import SyncSession
+from handpointer.simulate import VirtualClock, VirtualHand
 
 FPS = 30
 MISSION_CONTROL = ("up", ("ctrl",))
@@ -83,7 +83,7 @@ class VerticalSwipeTest(unittest.TestCase):
         self.assertEqual(r.keys(), [MISSION_CONTROL])
 
     def test_sideways_swipe_still_switches_desktops(self):
-        """左右に振るとデスクトップの切り替え（handpointer のまま）。上下の操作は出ない。"""
+        """左右に振るとデスクトップの切り替え（元の handpointer のまま）。上下の操作は出ない。"""
         r = Run()
         r.swipe((0.18, 0.0))
         keys = r.keys()
@@ -98,7 +98,7 @@ class VerticalSwipeTest(unittest.TestCase):
 
     def test_brief_peace_shows_no_stop_ui(self):
         """ウィンドウの切り替えのような一瞬のピースでは、終了の表示を出さない。"""
-        from eyepointer.hand_hud import HudState
+        from handpointer.hand_hud import HudState
 
         r = Run()
         hud = HudState()
@@ -133,7 +133,7 @@ class VerticalSwipeTest(unittest.TestCase):
         r = Run()
         r.hand.peace = True
         r.run(4.0)
-        # 終了したあともピースが続いているので、handpointer と同じく次の開始の計測に入っている。
+        # 終了したあともピースが続いているので、元の handpointer と同じく次の開始の計測に入っている。
         self.assertIsNot(r.session.state, State.ACTIVE)
         self.assertEqual(r.keys(), [])
 

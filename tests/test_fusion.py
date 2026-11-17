@@ -10,9 +10,9 @@ import unittest
 
 import numpy as np
 
-from eyepointer.mouse_backend import BUTTON_LEFT, BUTTON_RIGHT
-from eyepointer.simulate import VirtualHand, VirtualUser, calibrate_virtual_user
-from eyepointer.targets import Target
+from handpointer.mouse_backend import BUTTON_LEFT, BUTTON_RIGHT
+from handpointer.simulate import VirtualHand, VirtualUser, calibrate_virtual_user
+from handpointer.targets import Target
 from tests.test_simulation import FPS, FakeFinder, Scenario
 
 

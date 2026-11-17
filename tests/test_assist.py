@@ -1,6 +1,6 @@
-"""既定の操作（手は handpointer と同じ、目線とウィンクは補助）を、仮想の利用者と仮想の手で確かめる。
+"""既定の操作（手は元の handpointer と同じ、目線とウィンクは補助）を、仮想の利用者と仮想の手で確かめる。
 
-手の操作は handpointer の session.py をそのまま使う。ここでは、目線の補助が
+手の操作は元の handpointer の session.py をそのまま使う。ここでは、目線の補助が
 手の操作感を変えないこと、飛ぶ・拡大鏡・切り離しが思ったとおりに働くことを見る。
 """
 
@@ -9,14 +9,14 @@ import unittest
 
 import numpy as np
 
-from eyepointer.assist import AssistConfig, EyeAssist
-from eyepointer.controller import PointerController
-from eyepointer.mapping import Mapper
-from eyepointer.mouse_backend import BUTTON_LEFT, RecordingBackend
-from eyepointer.session import Session, SessionConfig, State
-from eyepointer.session_sync import SyncSession
-from eyepointer.simulate import VirtualClock, VirtualHand, VirtualUser, calibrate_virtual_user
-from eyepointer.targets import Target
+from handpointer.assist import AssistConfig, EyeAssist
+from handpointer.controller import PointerController
+from handpointer.mapping import Mapper
+from handpointer.mouse_backend import BUTTON_LEFT, RecordingBackend
+from handpointer.session import Session, SessionConfig, State
+from handpointer.session_sync import SyncSession
+from handpointer.simulate import VirtualClock, VirtualHand, VirtualUser, calibrate_virtual_user
+from handpointer.targets import Target
 from tests.test_simulation import FPS, FakeFinder
 
 BUTTON = Target(905.0, 404.0, 12.0, 12.0, "AXButton")  # 12px 四方の小さなボタン
@@ -24,7 +24,7 @@ BUTTON = Target(905.0, 404.0, 12.0, 12.0, "AXButton")  # 12px 四方の小さな
 
 def make_session(profile, backend, sync: bool = True):
     _, _, w, h = profile.screen
-    mapper = Mapper.auto(cam_aspect=4 / 3, screen_w=w, screen_h=h, coverage=0.55)  # handpointer の既定
+    mapper = Mapper.auto(cam_aspect=4 / 3, screen_w=w, screen_h=h, coverage=0.55)  # 元の handpointer の既定
     kind = SyncSession if sync else Session
     return kind(mapper, PointerController(backend), SessionConfig())
 
@@ -133,13 +133,13 @@ class AssistTest(unittest.TestCase):
     def scenario(self, seed=99, **kw) -> Scenario:
         return Scenario(self.profile, VirtualUser(seed=seed), **kw)
 
-    # ---- handpointer と同じ操作感 -------------------------------------
+    # ---- 元の handpointer と同じ操作感 -------------------------------------
 
     def test_hand_feel_is_identical_to_handpointer(self):
-        """目線の補助を重ねても、手の動かし方が同じならカーソルの動きは handpointer と同じ。
+        """目線の補助を重ねても、手の動かし方が同じならカーソルの動きは元の handpointer と同じ。
 
-        比べる相手は handpointer の session.py そのもの。違うのはカーソルを止めたあとの再開の
-        しかただけ（session_sync.py）。handpointer は開始のピースを解いた所で対応をずらすので、
+        比べる相手は元の handpointer の session.py そのもの。違うのはカーソルを止めたあとの再開の
+        しかただけ（session_sync.py）。元の handpointer は開始のピースを解いた所で対応をずらすので、
         そのずれを捨てて同じ出発点にそろえてから比べる。そこから先は、カーソルの位置も送る操作も一致する。
         """
         plain = self.scenario(assist=False, sync=False)
@@ -183,7 +183,7 @@ class AssistTest(unittest.TestCase):
         self.assertFalse(any(r.warped for r in s.results))
 
     def test_other_hand_commands_still_work(self):
-        """handpointer の指のポーズごとの操作（中指で右クリック、グーで動かしてスクロール）がそのまま使える。"""
+        """元の handpointer の指のポーズごとの操作（中指で右クリック、グーで動かしてスクロール）がそのまま使える。"""
         s = self.scenario()
         s.look(s.cursor, 0.5)
         s.hand.finger = "middle"
@@ -479,7 +479,7 @@ class AssistTest(unittest.TestCase):
         self.assertLess(jerk(glyph), jerk(np.array(raw)) * 0.5)
 
     def test_cursor_returns_to_arm_after_scroll(self):
-        """スクロールを終えると、カーソルは腕の位置に戻る（handpointer ではずれたまま残る）。"""
+        """スクロールを終えると、カーソルは腕の位置に戻る（元の handpointer ではずれたまま残る）。"""
         results = {}
         for sync in (False, True):
             s = self.scenario(assist=False, sync=sync)

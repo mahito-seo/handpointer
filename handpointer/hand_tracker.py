@@ -1,4 +1,4 @@
-"""MediaPipe Hand Landmarker のラッパー。handpointer の tracker.py を流用している。
+"""MediaPipe Hand Landmarker のラッパー。元の handpointer の tracker.py を流用している。
 
 mediapipe 1.x では旧 solutions API が削除されているため Tasks API を使う。
 Tasks API はモデルファイル (.task) を外部に持つので、無ければ取得する。

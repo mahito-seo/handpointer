@@ -4,9 +4,9 @@ from pathlib import Path
 
 import numpy as np
 
-from eyepointer.model import GazeModel, HeadFine, Profile, fit_head_jacobian, learn_head_fine, learn_winks
-from eyepointer.pointer import FOLLOW, LOCK, GazePointer, PointerConfig
-from eyepointer.winks import WinkConfig, WinkDetector
+from handpointer.model import GazeModel, HeadFine, Profile, fit_head_jacobian, learn_head_fine, learn_winks
+from handpointer.pointer import FOLLOW, LOCK, GazePointer, PointerConfig
+from handpointer.winks import WinkConfig, WinkDetector
 
 
 class GazeModelTest(unittest.TestCase):
@@ -152,7 +152,7 @@ class CalibrationLayoutTest(unittest.TestCase):
         """学習の画面で、カメラの小さな映像がどの点にも重ならない（以前は右下の点が隠れていた）。"""
         import numpy as np
 
-        from eyepointer import calibration as C
+        from handpointer import calibration as C
 
         cal = C.Calibrator(None, None, (0, 0, 1800, 1169))
         cal._frame = np.full((480, 640, 3), 90, np.uint8)

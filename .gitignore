@@ -4,8 +4,8 @@ __pycache__/
 models/*.task
 models/*.part
 .DS_Store
-# 学習データ（既定の保存先は ~/.eyepointer/profile.json。リポジトリの中に置いたときも入れない）
-.eyepointer/
+# 学習データ（既定の保存先は ~/.handpointer/profile.json。リポジトリの中に置いたときも入れない）
+.handpointer/
 profile.json
 # 記事の下書き
 advent_calendar_2026.md

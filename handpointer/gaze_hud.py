@@ -1,6 +1,6 @@
-"""目線だけで操作するとき（--mode gaze）の画面表示（HUD）。handpointer の hud.py と同じ作りにしている。
+"""目線だけで操作するとき（--mode gaze）の画面表示（HUD）。元の handpointer の hud.py と同じ作りにしている。
 
-既定の操作では handpointer の表示をそのまま使う（hand_hud.py）。
+既定の操作では元の handpointer の表示をそのまま使う（hand_hud.py）。
 
 カメラ映像は出さず、状態だけを画面の上に示す。
 
@@ -129,7 +129,7 @@ class HudState:
         if result.click:
             wink_eye, wink_progress = ("right" if result.click[0] == "right" else "left"), 1.0
 
-        # handpointer と同じく、待機中は帯を出さない（出し続けると目障り）。ピースの認識中と、
+        # 元の handpointer と同じく、待機中は帯を出さない（出し続けると目障り）。ピースの認識中と、
         # 手を切り離している・拡大中など、いつもと動きが違う間だけ出す。
         show_pill = self.status_bar and (
             bool(self.warning)
@@ -303,7 +303,7 @@ class MacHud:
                 result["error"] = exc
                 result["code"] = 1
 
-        thread = threading.Thread(target=target, name="eyepointer-capture", daemon=True)
+        thread = threading.Thread(target=target, name="handpointer-capture", daemon=True)
         thread.start()
 
         ticker = _ensure_view_classes()["ticker"].alloc().init()
@@ -400,7 +400,7 @@ def _ensure_view_classes() -> dict:
 
     CAP_ROUND = getattr(_ak, "NSLineCapStyleRound", getattr(_ak, "NSRoundLineCapStyle", 1))
 
-    # handpointer と同じ色づかい。
+    # 元の handpointer と同じ色づかい。
     COLORS = {
         "follow": (0.46, 0.94, 0.58),
         "lock": (0.42, 0.72, 1.00),

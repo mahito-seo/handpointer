@@ -1,4 +1,4 @@
-"""カメラ入力。handpointer の sources.py から合成入力を除いて流用している。"""
+"""カメラ入力。元の handpointer の sources.py から合成入力を除いて流用している。"""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ class CameraSource:
         if threaded:
             self.latest = LatestFrame()
             self.latest.put(frame)
-            self._thread = threading.Thread(target=self._pump, name="eyepointer-camera", daemon=True)
+            self._thread = threading.Thread(target=self._pump, name="handpointer-camera", daemon=True)
             self._thread.start()
 
     @property

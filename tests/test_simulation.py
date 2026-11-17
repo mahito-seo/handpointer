@@ -12,11 +12,11 @@ import unittest
 
 import numpy as np
 
-from eyepointer.mouse_backend import BUTTON_LEFT, BUTTON_RIGHT, RecordingBackend
-from eyepointer.pointer import FOLLOW, LOCK
-from eyepointer.runtime import Runtime
-from eyepointer.simulate import VirtualClock, VirtualUser, calibrate_virtual_user
-from eyepointer.targets import Target
+from handpointer.mouse_backend import BUTTON_LEFT, BUTTON_RIGHT, RecordingBackend
+from handpointer.pointer import FOLLOW, LOCK
+from handpointer.runtime import Runtime
+from handpointer.simulate import VirtualClock, VirtualUser, calibrate_virtual_user
+from handpointer.targets import Target
 
 FPS = 30
 TICKS = 4  # カメラ 1 フレームあたりの出力の回数（120 Hz）

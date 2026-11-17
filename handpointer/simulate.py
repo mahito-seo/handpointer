@@ -246,7 +246,7 @@ def calibrate_virtual_user(user: VirtualUser, fps: float = 30.0, hand: VirtualHa
 class VirtualHand:
     """仮想の手。膝や机の上に置いた手を想定し、画面の下のほうに小さく写る。
 
-    synth.py（handpointer から流用）で 21 点を組み立てる。つまむ指の隔たり gap は
+    synth.py（元の handpointer から流用）で 21 点を組み立てる。つまむ指の隔たり gap は
     手のひら比で、1.0 前後が開いた状態、0.15 でつまんだ状態。
     """
 

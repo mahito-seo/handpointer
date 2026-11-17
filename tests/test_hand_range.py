@@ -1,6 +1,6 @@
 """手の動かす範囲の学習と、それを使った手と画面の対応を確かめる。
 
-仮想の手は、膝の上で動かすような低く狭い範囲（handpointer の既定の有効領域とずれた範囲）で、
+仮想の手は、膝の上で動かすような低く狭い範囲（元の handpointer の既定の有効領域とずれた範囲）で、
 画面の点を指すつもりで手を動かす。
 """
 
@@ -8,13 +8,13 @@ import unittest
 
 import numpy as np
 
-from eyepointer.controller import PointerController
-from eyepointer.mapping import Mapper
-from eyepointer.controller import ControllerConfig
-from eyepointer.model import fit_hand_region, lift_region, scale_region, widen_region
-from eyepointer.mouse_backend import RecordingBackend
-from eyepointer.session import Session, SessionConfig, State
-from eyepointer.simulate import CuedHandTracker, VirtualClock, VirtualHand, VirtualUser, calibrate_virtual_user
+from handpointer.controller import PointerController
+from handpointer.mapping import Mapper
+from handpointer.controller import ControllerConfig
+from handpointer.model import fit_hand_region, lift_region, scale_region, widen_region
+from handpointer.mouse_backend import RecordingBackend
+from handpointer.session import Session, SessionConfig, State
+from handpointer.simulate import CuedHandTracker, VirtualClock, VirtualHand, VirtualUser, calibrate_virtual_user
 
 FPS = 30
 BOX = ((0.35, 0.62), (0.68, 0.86))  # 楽に動かせる手首の範囲（低く狭い）
@@ -82,7 +82,7 @@ class HandRangeTest(unittest.TestCase):
             self.assertLess(np.linalg.norm(cursor - expected), 40.0, target)
 
     def test_default_range_does_not_match_this_hand(self):
-        """handpointer の既定の範囲のままだと、同じ手の動きで狙った所を指せない（上の端に届かない）。"""
+        """元の handpointer の既定の範囲のままだと、同じ手の動きで狙った所を指せない（上の端に届かない）。"""
         h = HandSession(default_mapper())
         errors = []
         for target in ((0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)):
@@ -113,7 +113,7 @@ class HandRangeTest(unittest.TestCase):
         self.assertIs(h.statuses[-1].state, State.ACTIVE)
 
     def test_narrow_range_is_widened_to_limit_sensitivity(self):
-        """狭すぎる範囲は広げて、感度が handpointer の約 1.4 倍を超えないようにする（app.py の MIN_HAND_HEIGHT）。"""
+        """狭すぎる範囲は広げて、感度が元の handpointer の約 1.4 倍を超えないようにする（app.py の MIN_HAND_HEIGHT）。"""
         narrow = self.profile.hand_region
         self.assertLess(narrow[3] - narrow[1], 0.4)
         x0, y0, x1, y1 = widen_region(narrow, 0.40, 4 / 3, SCREEN[2] / SCREEN[3])
@@ -123,11 +123,11 @@ class HandRangeTest(unittest.TestCase):
         self.assertAlmostEqual((default[2] - default[0]) / (x1 - x0), (default[3] - default[1]) / (y1 - y0), places=6)
 
     def test_scroll_amount_matches_handpointer(self):
-        """手の範囲が狭くても、同じ手の動きでスクロールする量は handpointer と同じ。"""
+        """手の範囲が狭くても、同じ手の動きでスクロールする量は元の handpointer と同じ。"""
         totals = {}
         region = widen_region(self.profile.hand_region, 0.40, 4 / 3, SCREEN[2] / SCREEN[3])
         for name, mapper, gain in (
-            ("handpointer", default_mapper(), 1.0),
+            ("元の handpointer", default_mapper(), 1.0),
             ("learned", screen_mapper(region), (region[3] - region[1]) / 0.55),
         ):
             h = HandSession(mapper, scroll_gain=gain)
@@ -139,8 +139,8 @@ class HandRangeTest(unittest.TestCase):
                 h.run(1 / FPS)
             h.run(0.3)
             totals[name] = sum(e[1][1] for e in h.backend.events if e[0] == "scroll")
-        self.assertGreater(abs(totals["handpointer"]), 50.0)
-        self.assertAlmostEqual(totals["learned"] / totals["handpointer"], 1.0, delta=0.1)
+        self.assertGreater(abs(totals["元の handpointer"]), 50.0)
+        self.assertAlmostEqual(totals["learned"] / totals["元の handpointer"], 1.0, delta=0.1)
 
     def test_fit_rejects_bad_input(self):
         self.assertIsNone(fit_hand_region(np.zeros((2, 2)), np.zeros((2, 2))))  # 点が足りない
@@ -150,7 +150,7 @@ class HandRangeTest(unittest.TestCase):
         self.assertIsNone(fit_hand_region(mirrored, targets))  # 左右が逆
 
     def test_hand_missing_falls_back_to_default(self):
-        """手が写らないまま学習を終えると、範囲は決めず handpointer の既定を使う。"""
+        """手が写らないまま学習を終えると、範囲は決めず元の handpointer の既定を使う。"""
         hand = VirtualHand(center=(0.5, 0.75))
         hand.visible = False
         profile, _ = calibrate_virtual_user(VirtualUser(seed=3), hand=hand, box=BOX)

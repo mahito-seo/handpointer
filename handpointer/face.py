@@ -122,7 +122,7 @@ class FaceTracker:
         self._ImageFormat = ImageFormat
         model = ensure_model(self.config.model_path)
         options = vision.FaceLandmarkerOptions(
-            # handpointer と同じく、macOS で GPU の初期化に失敗するため CPU に固定する。
+            # 元の handpointer と同じく、macOS で GPU の初期化に失敗するため CPU に固定する。
             base_options=BaseOptions(model_asset_path=str(model), delegate=BaseOptions.Delegate.CPU),
             running_mode=vision.RunningMode.VIDEO,
             num_faces=1,

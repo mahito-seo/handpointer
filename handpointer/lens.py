@@ -34,7 +34,7 @@ class LensCapture:
         from .permissions import check_screen_recording
 
         self.allowed = check_screen_recording() is not False
-        threading.Thread(target=self._loop, name="eyepointer-lens", daemon=True).start()
+        threading.Thread(target=self._loop, name="handpointer-lens", daemon=True).start()
 
     def request(self, rect) -> None:
         with self._lock:

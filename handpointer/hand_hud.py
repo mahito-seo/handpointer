@@ -1,4 +1,4 @@
-"""画面に重ねる表示（HUD）。handpointer の hud.py をそのまま流用し、拡大鏡（lens.py）を足した。
+"""画面に重ねる表示（HUD）。元の handpointer の hud.py をそのまま流用し、拡大鏡（lens.py）を足した。
 
 カメラ映像は出さず、状態だけを画面の上に示す。
 
@@ -189,11 +189,11 @@ class HudState:
         if status.swipe:
             self._flash = "右の画面へ →" if status.swipe > 0 else "← 左の画面へ"
             self._flash_until = now + FLASH_SEC
-        moved = getattr(status, "display_switch", None)  # eyepointer で足した、👍 でディスプレイを移る操作
+        moved = getattr(status, "display_switch", None)  # handpointer で足した、👍 でディスプレイを移る操作
         if moved:
             self._flash = DISPLAY_FLASH.get(moved, "別の画面へ")
             self._flash_until = now + FLASH_SEC
-        vswipe = getattr(status, "vswipe", 0)  # eyepointer で足した、ピースで上下に振る操作
+        vswipe = getattr(status, "vswipe", 0)  # handpointer で足した、ピースで上下に振る操作
         if vswipe:
             self._flash = "↑ Mission Control" if vswipe < 0 else "↓ 元の画面へ"
             self._flash_until = now + FLASH_SEC
@@ -520,7 +520,7 @@ class MacHud:
                 result["error"] = exc
                 result["code"] = 1
 
-        thread = threading.Thread(target=target, name="eyepointer-capture", daemon=True)
+        thread = threading.Thread(target=target, name="handpointer-capture", daemon=True)
         thread.start()
 
         ticker = _ensure_view_classes()["ticker"].alloc().init()
@@ -528,7 +528,7 @@ class MacHud:
         ticker.worker_thread = thread
         # 60 Hz。Python の処理がここで動くため、Ctrl+C もこの間隔で拾える。
         self._timer = NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
-            # handpointer と同じ 60 Hz。カーソルは別のスレッドが 120 Hz で出す。表示まで 120 Hz にすると
+            # 元の handpointer と同じ 60 Hz。カーソルは別のスレッドが 120 Hz で出す。表示まで 120 Hz にすると
             # Python の処理が混み合い、カメラの映像の処理が後回しになって手の動きから遅れた。
             1.0 / 60.0, ticker, b"tick:", None, True
         )
@@ -976,7 +976,7 @@ def _ensure_view_classes() -> dict:
             try:
                 self.hud.refresh()
             except Exception:
-                # handpointer は黙って捨てていた。表示だけが出なくなったときに原因が分からないので、
+                # 元の handpointer は黙って捨てていた。表示だけが出なくなったときに原因が分からないので、
                 # 同じエラーは 10 秒に 1 回だけ端末に出す。
                 report_error()
             if not self.worker_thread.is_alive():

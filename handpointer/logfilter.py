@@ -59,5 +59,5 @@ def install() -> bool:
                 sink.write(line)
                 sink.flush()
 
-    threading.Thread(target=pump, name="eyepointer-log", daemon=True).start()
+    threading.Thread(target=pump, name="handpointer-log", daemon=True).start()
     return True

@@ -225,7 +225,7 @@ class CursorMotion:
 
 
 class SmoothBackend(MouseBackend):
-    """handpointer の controller から見た出力先。移動・ボタン・スクロールは CursorMotion へ渡して補間して送る。
+    """元の handpointer の controller から見た出力先。移動・ボタン・スクロールは CursorMotion へ渡して補間して送る。
 
     キーは急がないので、そのまま元の出力へ送る。
     """

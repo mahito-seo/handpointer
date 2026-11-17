@@ -7,7 +7,7 @@
 手は膝や机の上に置いたままでよい。手の位置は画面のどこを指すかには使わず、
 つまんだ瞬間からの動きだけを使う。手がカメラに写ってさえいれば、高さは問わない。
 
-つまみの判定は handpointer の session.py と同じ考え方で作っている。
+つまみの判定は元の handpointer の session.py と同じ考え方で作っている。
 
   - 指先の隔たりは、開いているときの値（直近 2 秒の中央値）に対する割合で見る。
     絶対値だと、手の向きやカメラとの距離で開いたときの値が 0.6〜1.5 まで変わる
@@ -35,7 +35,7 @@ BUTTONS = {"index": "left", "middle": "right"}
 
 @dataclass
 class PinchConfig:
-    # 以下の 9 つは handpointer の SessionConfig と同じ値。理由はそちらの説明を参照。
+    # 以下の 9 つは元の handpointer の SessionConfig と同じ値。理由はそちらの説明を参照。
     pinch_on: float = 0.34
     pinch_off: float = 0.55
     pinch_approach: float = 0.62
@@ -99,7 +99,7 @@ class PinchDetector:
         return max(hands, key=lambda h: h.palm_size) if hands else None
 
     def _baseline(self, finger: str, gap: float, now: float, pressing: bool) -> float:
-        """開いているときの隔たり。押している間は記録しない（handpointer と同じ）。"""
+        """開いているときの隔たり。押している間は記録しない（元の handpointer と同じ）。"""
         history = self._history[finger]
         if not pressing:
             history.append((now, gap))
@@ -129,7 +129,7 @@ class PinchDetector:
 
         gaps = {finger: hand.pinch_gap(finger) for finger in BUTTONS}
         if not pinch_allowed(hand, cfg.pose_thresholds):
-            # 握る途中の指の近づきは、つまみとみなさない（handpointer と同じ）。
+            # 握る途中の指の近づきは、つまみとみなさない（元の handpointer と同じ）。
             gaps = {finger: max(value, cfg.pinch_off + 0.01) for finger, value in gaps.items()}
         gaps = {finger: self._smooth[finger].update(value) for finger, value in gaps.items()}
         result.gaps = gaps
