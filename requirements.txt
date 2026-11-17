@@ -1,0 +1,8 @@
+# handpointer と同じ理由で mediapipe は 0.10 系に固定する（1.0 系は macOS で Metal 初期化に失敗する）。
+mediapipe>=0.10.30,<1.0
+opencv-contrib-python>=4.9
+pynput>=1.7
+numpy>=1.26
+pillow>=10
+pyobjc-framework-Quartz>=10; sys_platform == "darwin"
+pyobjc-framework-ApplicationServices>=10; sys_platform == "darwin"
